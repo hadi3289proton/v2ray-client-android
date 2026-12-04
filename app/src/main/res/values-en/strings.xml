@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">V2Ray Connect</string>
+
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="btn_connect">Connect</string>
+    <string name="btn_disconnect">Disconnect</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <string name="menu_add">Add server manually</string>
+    <string name="menu_scan">Scan QR</string>
+    <string name="menu_clipboard">Import from clipboard</string>
+    <string name="menu_test_all">Test all servers</string>
+    <string name="scan_prompt">Place the QR code inside the frame</string>
+
+    <string name="empty_list">No servers yet.\nTap + above to add one.</string>
+    <string name="selected">Selected</string>
+    <string name="ping_single">Ping this server</string>
+    <string name="ping_ms">%1$d ms</string>
+    <string name="ping_failed">Failed</string>
+    <string name="toast_testing">Testing servers…</string>
+
+    <string name="add_title">Add server</string>
+    <string name="edit_title">Edit server</string>
+    <string name="field_name">Name (optional)</string>
+    <string name="field_protocol">Protocol</string>
+    <string name="field_address">Server address (domain or IP)</string>
+    <string name="field_port">Port</string>
+    <string name="field_uuid">User ID (UUID / Password)</string>
+    <string name="field_alter_id">Alter ID (VMess only)</string>
+    <string name="field_encryption_vmess">Encryption (VMess)</string>
+    <string name="field_flow">Flow (optional)</string>
+    <string name="field_network">Transport (Network)</string>
+    <string name="field_ws_path">WebSocket path</string>
+    <string name="field_ws_host">WebSocket host</string>
+    <string name="field_grpc_service">gRPC service name</string>
+    <string name="field_tls">TLS</string>
+    <string name="field_reality">Reality (XTLS)</string>
+    <string name="field_sni">SNI</string>
+    <string name="field_fingerprint">uTLS fingerprint</string>
+    <string name="field_pbk">Reality public key (pbk)</string>
+    <string name="field_sid">Reality short ID (sid)</string>
+    <string name="field_insecure">Allow insecure certificates</string>
+    <string name="action_save">Save</string>
+    <string name="action_share">Share link</string>
+    <string name="action_share_copy">Copy config link</string>
+    <string name="action_delete">Delete</string>
+
+    <string name="toast_saved">Saved</string>
+    <string name="toast_invalid">Incomplete server info (address, UUID and port are required)</string>
+    <string name="toast_reality_pbk_required">Reality requires a public key (pbk)</string>
+    <string name="toast_imported">Server added</string>
+    <string name="toast_import_failed">Invalid link (only vmess:// and vless:// are supported)</string>
+    <string name="toast_no_selection">Select a server first</string>
+    <string name="toast_copied">Link copied to clipboard</string>
+    <string name="toast_vpn_denied">VPN permission denied</string>
+
+    <string name="delete_confirm_title">Delete server</string>
+    <string name="delete_confirm_msg">Delete this server?</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="notif_channel_name">Connection status</string>
+</resources>

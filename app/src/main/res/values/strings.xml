@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">V2Ray Connect</string>
+
+    <!-- وضعیت اتصال -->
+    <string name="status_disconnected">متصل نیست</string>
+    <string name="status_connecting">در حال اتصال…</string>
+    <string name="status_connected">متصل شد</string>
+    <string name="btn_connect">اتصال</string>
+    <string name="btn_disconnect">قطع اتصال</string>
+    <string name="btn_cancel">لغو</string>
+
+    <!-- منوی اصلی -->
+    <string name="menu_add">افزودن دستی سرور</string>
+    <string name="menu_scan">اسکن QR</string>
+    <string name="menu_clipboard">وارد کردن از کلیپ‌بورد</string>
+    <string name="menu_test_all">تست همه سرورها</string>
+    <string name="scan_prompt">QR کانفیگ را داخل کادر بگیرید</string>
+
+    <!-- لیست -->
+    <string name="empty_list">هیچ سروری ثبت نشده است.\nاز آیکون + بالای صفحه یک سرور اضافه کنید.</string>
+    <string name="selected">انتخاب‌شده</string>
+    <string name="ping_single">تست تأخیر این سرور</string>
+    <string name="ping_ms">تأخیر: %1$d ms</string>
+    <string name="ping_failed">ناموفق</string>
+    <string name="toast_testing">در حال تست سرورها…</string>
+
+    <!-- فرم سرور -->
+    <string name="add_title">افزودن سرور</string>
+    <string name="edit_title">ویرایش سرور</string>
+    <string name="field_name">نام (اختیاری)</string>
+    <string name="field_protocol">پروتکل</string>
+    <string name="field_address">آدرس سرور (دامنه یا IP)</string>
+    <string name="field_port">پورت</string>
+    <string name="field_uuid">شناسه کاربر (UUID / Password)</string>
+    <string name="field_alter_id">Alter ID (فقط VMess)</string>
+    <string name="field_encryption_vmess">روش رمزنگاری (VMess)</string>
+    <string name="field_flow">Flow (اختیاری)</string>
+    <string name="field_network">حمل‌کننده (Network)</string>
+    <string name="field_ws_path">مسیر WebSocket</string>
+    <string name="field_ws_host">هست WebSocket (Host)</string>
+    <string name="field_grpc_service">نام سرویس gRPC</string>
+    <string name="field_tls">TLS</string>
+    <string name="field_reality">Reality (XTLS)</string>
+    <string name="field_sni">SNI / دامنه جعل‌شده</string>
+    <string name="field_fingerprint">اثرانگشت uTLS</string>
+    <string name="field_pbk">کلید عمومی Reality (pbk)</string>
+    <string name="field_sid">شناسه کوتاه Reality (sid)</string>
+    <string name="field_insecure">پذیرش گواهی نامعتبر</string>
+    <string name="action_save">ذخیره</string>
+    <string name="action_share">اشتراک‌گذاری لینک</string>
+    <string name="action_share_copy">کپی لینک کانفیگ</string>
+    <string name="action_delete">حذف</string>
+
+    <!-- پیام‌ها -->
+    <string name="toast_saved">ذخیره شد</string>
+    <string name="toast_invalid">اطلاعات سرور کامل نیست (آدرس، UUID و پورت لازم است)</string>
+    <string name="toast_reality_pbk_required">برای Reality کلید عمومی (pbk) لازم است</string>
+    <string name="toast_imported">سرور اضافه شد</string>
+    <string name="toast_import_failed">لینک معتبر نیست (فقط vmess:// و vless:// پشتیبانی می‌شود)</string>
+    <string name="toast_no_selection">ابتدا یک سرور را انتخاب کنید</string>
+    <string name="toast_copied">لینک در کلیپ‌بورد کپی شد</string>
+    <string name="toast_vpn_denied">مجوز ساخت VPN داده نشد</string>
+
+    <!-- گفتگوها -->
+    <string name="delete_confirm_title">حذف سرور</string>
+    <string name="delete_confirm_msg">این سرور حذف شود؟</string>
+    <string name="ok">باشه</string>
+    <string name="cancel">لغو</string>
+
+    <!-- نوتیفیکیشن -->
+    <string name="notif_channel_name">وضعیت اتصال</string>
+</resources>
