@@ -15,6 +15,7 @@
     <string name="menu_scan">اسکن QR</string>
     <string name="menu_clipboard">وارد کردن از کلیپ‌بورد</string>
     <string name="menu_test_all">تست همه سرورها</string>
+    <string name="menu_crash_log">ارسال گزارش خطا</string>
     <string name="scan_prompt">QR کانفیگ را داخل کادر بگیرید</string>
 
     <!-- لیست -->
@@ -61,6 +62,10 @@
     <string name="toast_no_selection">ابتدا یک سرور را انتخاب کنید</string>
     <string name="toast_copied">لینک در کلیپ‌بورد کپی شد</string>
     <string name="toast_vpn_denied">مجوز ساخت VPN داده نشد</string>
+    <string name="toast_connect_failed">اتصال ناموفق: %1$s</string>
+    <string name="toast_no_crash_log">گزارش خطایی ثبت نشده است</string>
+    <string name="error_establish">ساخت اینترفیس VPN ناموفق بود (ممکن است یک VPN دیگر فعال باشد)</string>
+    <string name="error_core_start">شروع هسته‌ی Xray ناموفق بود</string>
 
     <!-- گفتگوها -->
     <string name="delete_confirm_title">حذف سرور</string>

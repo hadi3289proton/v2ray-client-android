@@ -22,7 +22,27 @@ object ConfigBuilder {
         "198.18.0.0/15", "224.0.0.0/3", "240.0.0.0/4"
     )
 
-    fun build(p: Profile, socksPort: Int = 10808): String {
+    fun build(p: Profile, socksPort: Int = 10808, tunMtu: Int = 8500): String {
+        // اینباند TUN: هسته از طریق متغیر محیطی xray.tun.fd (که سرویس VPN تنظیم
+        // می‌کند) به اینترفیس VPN اندروید وصل می‌شود. بدون این بخش هیچ ترافیکی
+        // وارد هسته نمی‌شود و VPN «متصل» ولی بدون اینترنت می‌ماند.
+        val tunIn = buildJsonObject {
+            put("tag", "tun-in")
+            put("protocol", "tun")
+            put("settings", buildJsonObject {
+                put("mtu", tunMtu)
+                put("userLevel", 8)
+            })
+            put("sniffing", buildJsonObject {
+                put("enabled", true)
+                put("destOverride", buildJsonArray {
+                    add(kotlinx.serialization.json.JsonPrimitive("http"))
+                    add(kotlinx.serialization.json.JsonPrimitive("tls"))
+                })
+                put("routeOnly", false)
+            })
+        }
+
         val inbound = buildJsonObject {
             put("tag", "socks-in")
             put("listen", "127.0.0.1")
@@ -143,7 +163,7 @@ object ConfigBuilder {
 
         val root = buildJsonObject {
             put("log", buildJsonObject { put("loglevel", "warning") })
-            put("inbounds", buildJsonArray { add(inbound) })
+            put("inbounds", buildJsonArray { add(tunIn); add(inbound) })
             put("outbounds", buildJsonArray { add(proxyOut); add(directOut); add(blockOut) })
             put("routing", routing)
         }

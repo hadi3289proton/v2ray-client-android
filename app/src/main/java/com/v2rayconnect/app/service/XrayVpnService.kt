@@ -21,6 +21,9 @@ import com.v2rayconnect.app.ui.MainActivity
  *  ۱) اینترفیس TUN با VpnService.Builder ساخته می‌شود.
  *  ۲) فایل‌دیسکریپتور TUN به هسته‌ی Xray داده می‌شود (startLoop).
  *  ۳) هسته ترافیک را به سمت سرور پروکسی می‌کند.
+ *
+ * تمام مسیر اتصال در ترد پس‌زمینه و داخل try/catch اجرا می‌شود تا
+ * هیچ استثنایی برنامه را نبندد؛ در صورت خطا وضعیت ERROR اعلام می‌شود.
  */
 class XrayVpnService : VpnService() {
 
@@ -30,14 +33,17 @@ class XrayVpnService : VpnService() {
 
         const val ACTION_STATE_CHANGED = "com.v2rayconnect.app.action.STATE_CHANGED"
         const val EXTRA_STATE = "state"
+        const val EXTRA_MESSAGE = "message"
 
         const val STATE_DISCONNECTED = "disconnected"
         const val STATE_CONNECTING = "connecting"
         const val STATE_CONNECTED = "connected"
+        const val STATE_ERROR = "error"
 
         private const val NOTIFICATION_ID = 1
         private const val CHANNEL_ID = "vpn_channel"
         private const val MTU = 8500
+        private const val TAG = "XrayVpnService"
 
         @Volatile
         var currentState: String = STATE_DISCONNECTED
@@ -46,21 +52,51 @@ class XrayVpnService : VpnService() {
 
     private var tunFd: Int = -1
 
+    @Volatile
+    private var connecting = false
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_DISCONNECT -> {
                 shutdownCore()
+                setState(STATE_DISCONNECTED)
                 stopSelf()
                 return START_NOT_STICKY
             }
             else -> {
-                connect()
+                connectSafely()
                 return START_STICKY
             }
         }
     }
 
-    private fun connect() {
+    /** اجرای اتصال در ترد پس‌زمینه با مدیریت کامل خطا */
+    private fun connectSafely() {
+        if (connecting || currentState == STATE_CONNECTED) {
+            Log.i(TAG, "connect already in progress / connected")
+            return
+        }
+        connecting = true
+        // نوتیفیکیشن فور‌گراوند باید بلافاصله شروع شود (الزام اندروید ۱۲+)
+        startForegroundNotification(getString(R.string.status_connecting))
+        Thread {
+            val err = try {
+                doConnect()
+                null
+            } catch (t: Throwable) {
+                Log.e(TAG, "connect failed", t)
+                t.message ?: t.javaClass.simpleName
+            }
+            if (err != null) {
+                shutdownCore()
+                setState(STATE_ERROR, err)
+                stopSelf()
+            }
+        }.start()
+    }
+
+    /** @return null در صورت موفقیت، در غیر این صورت پیام خطا */
+    private fun doConnect() {
         setState(STATE_CONNECTING)
         val profile = ProfileStore(this).selectedProfile()
         if (profile == null) {
@@ -69,30 +105,35 @@ class XrayVpnService : VpnService() {
             return
         }
 
-        startForegroundNotification(getString(R.string.status_connecting))
-
-        // ۱) ساخت TUN
-        val pfd = establishVpn()
+        // ۱) ساخت TUN — establish() ممکن است به‌جای null استثنا هم بدهد
+        val pfd: ParcelFileDescriptor? = try {
+            establishVpn()
+        } catch (t: Throwable) {
+            Log.e(TAG, "establish() threw", t)
+            null
+        }
         if (pfd == null) {
-            Log.e("XrayVpnService", "establish() failed")
-            setState(STATE_DISCONNECTED)
-            stopSelf()
-            return
+            Log.e(TAG, "establish() failed")
+            throw IllegalStateException(getString(R.string.error_establish))
         }
         tunFd = pfd.detachFd()
 
         // ۲) ساخت کانفیگ و اجرای هسته
-        val config = ConfigBuilder.build(profile)
-        val ok = XrayCore.start(config, tunFd)
+        val config = try {
+            ConfigBuilder.build(profile)
+        } catch (t: Throwable) {
+            throw IllegalStateException("config build failed: ${t.message}", t)
+        }
+        val ok = XrayCore.start(this, config, tunFd)
         if (!ok) {
-            shutdownCore()
-            setState(STATE_DISCONNECTED)
-            stopSelf()
-            return
+            throw IllegalStateException(
+                XrayCore.lastStartError ?: getString(R.string.error_core_start)
+            )
         }
 
         setState(STATE_CONNECTED)
         updateNotification(getString(R.string.status_connected))
+        connecting = false
     }
 
     private fun establishVpn(): ParcelFileDescriptor? {
@@ -114,6 +155,7 @@ class XrayVpnService : VpnService() {
 
     /** بستن هسته و TUN */
     private fun shutdownCore() {
+        connecting = false
         XrayCore.stop()
         if (tunFd >= 0) {
             runCatching { ParcelFileDescriptor.adoptFd(tunFd).close() }
@@ -130,16 +172,19 @@ class XrayVpnService : VpnService() {
 
     override fun onDestroy() {
         shutdownCore()
-        setState(STATE_DISCONNECTED)
+        if (currentState == STATE_CONNECTED || currentState == STATE_CONNECTING) {
+            setState(STATE_DISCONNECTED)
+        }
         super.onDestroy()
     }
 
     // ---------- state / notification ----------
 
-    private fun setState(state: String) {
+    private fun setState(state: String, message: String? = null) {
         currentState = state
         val broadcast = Intent(ACTION_STATE_CHANGED).setPackage(packageName)
             .putExtra(EXTRA_STATE, state)
+        if (message != null) broadcast.putExtra(EXTRA_MESSAGE, message)
         sendBroadcast(broadcast)
     }
 

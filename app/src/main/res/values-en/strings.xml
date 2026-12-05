@@ -13,6 +13,7 @@
     <string name="menu_scan">Scan QR</string>
     <string name="menu_clipboard">Import from clipboard</string>
     <string name="menu_test_all">Test all servers</string>
+    <string name="menu_crash_log">Send error report</string>
     <string name="scan_prompt">Place the QR code inside the frame</string>
 
     <string name="empty_list">No servers yet.\nTap + above to add one.</string>
@@ -56,6 +57,10 @@
     <string name="toast_no_selection">Select a server first</string>
     <string name="toast_copied">Link copied to clipboard</string>
     <string name="toast_vpn_denied">VPN permission denied</string>
+    <string name="toast_connect_failed">Connection failed: %1$s</string>
+    <string name="toast_no_crash_log">No error report recorded</string>
+    <string name="error_establish">Failed to create VPN interface (another VPN may be active)</string>
+    <string name="error_core_start">Failed to start Xray core</string>
 
     <string name="delete_confirm_title">Delete server</string>
     <string name="delete_confirm_msg">Delete this server?</string>

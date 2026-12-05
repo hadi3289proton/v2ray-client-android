@@ -22,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import com.v2rayconnect.app.App
 import com.v2rayconnect.app.R
 import com.v2rayconnect.app.core.LinkParser
 import com.v2rayconnect.app.data.Profile
@@ -44,8 +45,10 @@ class MainActivity : AppCompatActivity() {
         }
 
     private val notificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) proceedConnect()
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+            // حتی اگر اجازه‌ی نوتیفیکیشن رد شود، اتصال ادامه پیدا می‌کند
+            // (فقط نوتیفیکیشن وضعیت نمایش داده نمی‌شود)
+            proceedConnect()
         }
 
     private val qrScanner =
@@ -56,7 +59,16 @@ class MainActivity : AppCompatActivity() {
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == XrayVpnService.ACTION_STATE_CHANGED) {
-                updateConnectionUi(intent.getStringExtra(XrayVpnService.EXTRA_STATE))
+                val state = intent.getStringExtra(XrayVpnService.EXTRA_STATE)
+                if (state == XrayVpnService.STATE_ERROR) {
+                    val msg = intent.getStringExtra(XrayVpnService.EXTRA_MESSAGE)
+                    Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.toast_connect_failed, msg ?: ""),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                updateConnectionUi(state)
             }
         }
     }
@@ -146,6 +158,10 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.action_test_all -> {
                 testAll()
+                true
+            }
+            R.id.action_crash_log -> {
+                shareCrashLog()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -272,6 +288,19 @@ class MainActivity : AppCompatActivity() {
         val clipboard = getSystemService(ClipboardManager::class.java)
         clipboard?.setPrimaryClip(ClipData.newPlainText("config", link))
         Toast.makeText(this, R.string.toast_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun shareCrashLog() {
+        val log = App.readCrashLogFrom(this)
+        if (log.isNullOrBlank()) {
+            Toast.makeText(this, R.string.toast_no_crash_log, Toast.LENGTH_SHORT).show()
+        } else {
+            val send = Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, "V2Ray Connect crash report")
+                .putExtra(Intent.EXTRA_TEXT, log.take(8000))
+            startActivity(Intent.createChooser(send, getString(R.string.menu_crash_log)))
+        }
     }
 
     private fun refreshList() {
